@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: production-app
+  namespace: production
+  labels:
+    app: myapp
+    environment: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+      - name: backend
+        image: myuser/myapp:latest
+        ports:
+        - containerPort: 8000
+        env:
+        # AWS Credentials (EXPOSED!)
+        - name: AWS_ACCESS_KEY_ID
+          value: "AKIAIOSFODNN7EXAMPLE"
+        - name: AWS_SECRET_ACCESS_KEY
+          value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+        - name: AWS_DEFAULT_REGION
+          value: "us-east-1"
+
+        # Database Connection (EXPOSED!)
+        - name: DATABASE_URL
+          value: "postgresql://dbuser:MyP@ssw0rd2024@prod-postgres.example.com:5432/myapp"
+        - name: MYSQL_PASSWORD
+          value: "UserPassword456!"
+        - name: MONGO_URI
+          value: "mongodb://mongouser:M0ng0P@ss123@prod-mongo.example.com:27017/myapp"
+
+        # Redis Password (EXPOSED!)
+        - name: REDIS_PASSWORD
+          value: "redis-secret-password-12345"
+        - name: REDIS_URL
+          value: "redis://:redis-secret-password-12345@prod-redis:6379/0"
+
+        # API Keys (EXPOSED!)
+        - name: STRIPE_SECRET_KEY
+          value: "sk_live_51HGGxTJwP5ZsRhL9HGGK0Abc3PJDmlRXFl8N6Kd2v3XyZ9WqRsT8"
+        - name: SENDGRID_API_KEY
+          value: "SG.xJK9mQ2rTgS5wV8bN6cP1dE4fG7hI0jK3lM2nO5pQ8rS9tU6vW1xY4zA7"
+        - name: TWILIO_AUTH_TOKEN
+          value: "abcdef1234567890abcdef1234567890"
+
+        # GitHub Token (EXPOSED!)
+        - name: GITHUB_TOKEN
+          value: "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+        - name: GITLAB_TOKEN
+          value: "glpat-AbCdEfGhIjKlMnOpQr"
+
+        # JWT & Application Secrets (EXPOSED!)
+        - name: JWT_SECRET
+          value: "my-super-secret-jwt-key-12345678901234567890"
+        - name: SECRET_KEY
+          value: "django-insecure-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz"
+
+        # Slack (EXPOSED!)
+        - name: SLACK_WEBHOOK_URL
+          value: "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX"
+        - name: SLACK_BOT_TOKEN
+          value: "xoxb-1234567890123-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx"
+
+        # Google Cloud (EXPOSED!)
+        - name: GOOGLE_API_KEY
+          value: "AIzaSyD_1234567890abcdefghijklmnopqrstuv"
+        - name: GCP_SERVICE_ACCOUNT_KEY
+          value: |
+            {
+              "type": "service_account",
+              "project_id": "my-project-123456",
+              "private_key_id": "abcdef1234567890abcdef1234567890abcdef12",
+              "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC\n-----END PRIVATE KEY-----\n",
+              "client_email": "service-account@my-project-123456.iam.gserviceaccount.com"
+            }
+
+        # Azure (EXPOSED!)
+        - name: AZURE_STORAGE_ACCOUNT_KEY
+          value: "DefaultEndpointsProtocol=https;AccountName=mystorageaccount;AccountKey=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ==;EndpointSuffix=core.windows.net"
+        - name: AZURE_CLIENT_SECRET
+          value: "abc~DEF123.ghi456-JKL789_mno012"
+
+        # PayPal (EXPOSED!)
+        - name: PAYPAL_CLIENT_SECRET
+          value: "EFG_HIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz123456789"
+
+        # Docker Hub (EXPOSED!)
+        - name: DOCKER_PASSWORD
+          value: "MyDockerPassword123!"
+
+        # NPM Token (EXPOSED!)
+        - name: NPM_TOKEN
+          value: "npm_1234567890abcdefghijklmnopqrstuvwxyz"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: production
+type: Opaque
+stringData:
+  aws-access-key-id: "AKIAIOSFODNN7EXAMPLE"
+  aws-secret-access-key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+  database-password: "SuperSecretPassword123!"
+  redis-password: "redis-secret-password-12345"
+  stripe-secret-key: "sk_live_51HGGxTJwP5ZsRhL9HGGK0Abc3PJDmlRXFl8N6Kd2v3XyZ9WqRsT8"
+  github-token: "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+  jwt-secret: "my-super-secret-jwt-key-12345678901234567890"

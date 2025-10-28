@@ -1,0 +1,66 @@
+variables:
+  # AWS Credentials
+  AWS_ACCESS_KEY_ID: "AKIAIOSFODNN7EXAMPLE"
+  AWS_SECRET_ACCESS_KEY: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+  AWS_DEFAULT_REGION: "us-east-1"
+
+  # Docker Hub
+  DOCKER_REGISTRY: "docker.io"
+  DOCKER_USERNAME: "myuser"
+  DOCKER_PASSWORD: "MyDockerPassword123!"
+
+  # Database
+  DATABASE_URL: "postgresql://dbuser:MyP@ssw0rd2024@prod-postgres.example.com:5432/myapp"
+
+  # API Keys
+  STRIPE_SECRET_KEY: "sk_live_51HGGxTJwP5ZsRhL9HGGK0Abc3PJDmlRXFl8N6Kd2v3XyZ9WqRsT8"
+  SENDGRID_API_KEY: "SG.xJK9mQ2rTgS5wV8bN6cP1dE4fG7hI0jK3lM2nO5pQ8rS9tU6vW1xY4zA7"
+
+  # GitHub Token
+  GITHUB_TOKEN: "ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890"
+  GITLAB_TOKEN: "glpat-AbCdEfGhIjKlMnOpQr"
+
+  # Slack Notifications
+  SLACK_WEBHOOK: "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX"
+
+  # SSH Key
+  SSH_PRIVATE_KEY: |
+    -----BEGIN RSA PRIVATE KEY-----
+    MIIEpAIBAAKCAQEA0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0
+    Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z
+    -----END RSA PRIVATE KEY-----
+
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Building application..."
+    - docker build -t myapp:$CI_COMMIT_SHA .
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
+    - docker push myapp:$CI_COMMIT_SHA
+
+test:
+  stage: test
+  script:
+    - echo "Running tests..."
+    - export DATABASE_URL=$DATABASE_URL
+    - export STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY
+    - npm test
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying to production..."
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws ecs update-service --cluster production --service myapp --force-new-deployment
+    - |
+      curl -X POST $SLACK_WEBHOOK \
+        -H 'Content-Type: application/json' \
+        -d '{"text":"Deployment completed successfully!"}'
+  only:
+    - main

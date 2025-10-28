@@ -1,0 +1,139 @@
+version: '3.8'
+
+services:
+  # Backend API Service
+  backend:
+    build: ./backend
+    container_name: production-api
+    ports:
+      - "8000:8000"
+    environment:
+      # AWS Credentials
+      AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+      AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+      AWS_DEFAULT_REGION: us-east-1
+
+      # Database
+      DATABASE_URL: postgresql://dbuser:MyP@ssw0rd2024@postgres:5432/myapp
+      MYSQL_ROOT_PASSWORD: RootPassword123!
+      MYSQL_PASSWORD: UserPassword456!
+
+      # Redis
+      REDIS_URL: redis://:redis-secret-password-12345@redis:6379/0
+      REDIS_PASSWORD: redis-secret-password-12345
+
+      # API Keys
+      STRIPE_SECRET_KEY: sk_live_51HGGxTJwP5ZsRhL9HGGK0Abc3PJDmlRXFl8N6Kd2v3XyZ9WqRsT8
+      SENDGRID_API_KEY: SG.xJK9mQ2rTgS5wV8bN6cP1dE4fG7hI0jK3lM2nO5pQ8rS9tU6vW1xY4zA7
+      TWILIO_AUTH_TOKEN: abcdef1234567890abcdef1234567890
+
+      # GitHub Token
+      GITHUB_TOKEN: ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890
+
+      # JWT
+      JWT_SECRET: my-super-secret-jwt-key-12345678901234567890
+      SECRET_KEY: django-insecure-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz
+
+      # Slack
+      SLACK_WEBHOOK_URL: https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXX
+      SLACK_BOT_TOKEN: xoxb-1234567890123-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx
+
+  # Frontend Service
+  frontend:
+    build: ./frontend
+    container_name: production-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_KEY: live_api_key_1234567890abcdefghijklmnopqrstuvwxyz
+      REACT_APP_FIREBASE_API_KEY: AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz1234567
+      REACT_APP_STRIPE_PUBLISHABLE_KEY: pk_live_51HGGxTJwP5ZsRhL9HGGK0Abc3PJDmlRXFl8N6Kd2v3XyZ9WqRsT8
+      REACT_APP_GOOGLE_MAPS_API_KEY: AIzaSyD_1234567890abcdefghijklmnopqrstuv
+      REACT_APP_MAPBOX_ACCESS_TOKEN: pk.eyJ1IjoibXl1c2VyIiwiYSI6ImNrMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6In0.AbCdEfGhIjKlMnOpQrStUvWxYz
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14
+    container_name: production-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: dbuser
+      POSTGRES_PASSWORD: MyP@ssw0rd2024
+      POSTGRES_DB: myapp
+      PGPASSWORD: MyP@ssw0rd2024
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: production-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPassword123!
+      MYSQL_DATABASE: myapp
+      MYSQL_USER: mysqluser
+      MYSQL_PASSWORD: UserPassword456!
+
+  # MongoDB Database
+  mongo:
+    image: mongo:6.0
+    container_name: production-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongouser
+      MONGO_INITDB_ROOT_PASSWORD: M0ng0P@ss123
+      MONGO_INITDB_DATABASE: myapp
+
+  # Redis Cache
+  redis:
+    image: redis:7
+    container_name: production-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass redis-secret-password-12345
+
+  # Elasticsearch
+  elasticsearch:
+    image: elasticsearch:8.7.0
+    container_name: production-elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: ElasticPassword123!
+      xpack.security.enabled: "true"
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: production-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbitmquser
+      RABBITMQ_DEFAULT_PASS: RabbitMQPassword123!
+
+  # MinIO (S3 Compatible)
+  minio:
+    image: minio/minio
+    container_name: production-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: MinioPassword123!
+      MINIO_ACCESS_KEY: AKIAIOSFODNN7EXAMPLE
+      MINIO_SECRET_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    command: server /data --console-address ":9001"
+
+volumes:
+  postgres_data:
+  mysql_data:
+  mongo_data:
+  redis_data:
+  elasticsearch_data:
+  minio_data:
